@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareGuide AI – Healthcare Information App</title>
+<style>
+:root{--ink:#0f2d2c;--ink2:#476361;--bg:#f4f9f8;--card:#fff;--line:#d3e3e1;--teal:#0b6e69;--teal2:#e1f2f0;--gold:#b7791f;--red:#b3261e;--hl:#fff1b8;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#e6f3f1;--ink2:#a8c3c0;--bg:#0c1d1c;--card:#132827;--line:#294341;--teal:#44c4bb;--teal2:#18403e;--gold:#f0b95a;--red:#ff8a80;--hl:#4a3f10;--on:#06201f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.app{max-width:1000px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+.top{padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);background:var(--card)}
+.brand{font:700 1.25rem Georgia,serif}
+.brand small{display:block;font:400 .75rem system-ui;color:var(--ink2)}
+.badge{font-size:.8rem;padding:4px 10px;border-radius:99px;background:var(--teal2);color:var(--teal);font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{all:unset;cursor:pointer;padding:8px 14px;border-radius:6px;font-size:.92rem;white-space:nowrap;color:var(--ink2)}
+nav button[aria-current="page"]{background:var(--teal);color:var(--on);font-weight:600}
+nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding:18px;flex:1}
+h2{margin:0 0 4px;font:700 1.5rem Georgia,serif}
+.lead{color:var(--ink2);margin:0 0 16px;max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.card h3{margin:0 0 4px;font-size:1.05rem}
+.muted{color:var(--ink2);font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{font:600 .95rem system-ui;padding:9px 16px;border-radius:6px;border:2px solid var(--teal);background:var(--teal);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.btn.o{background:transparent;color:var(--teal)}
+.btn.stop{background:transparent;color:var(--red);border-color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:6px 12px;font-size:.85rem}
+input,select,textarea{font:inherit;padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);width:100%}
+label{display:block;font-size:.85rem;color:var(--ink2);margin:10px 0 3px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{all:unset;cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:.85rem;background:var(--card)}
+.chip[aria-pressed="true"]{background:var(--teal);color:var(--on);border-color:var(--teal)}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:4px;background:var(--teal2);color:var(--teal);margin-right:4px}
+.tag.warn{background:#fdeccd;color:#7a4b00}
+@media (prefers-color-scheme:dark){.tag.warn{background:#4a3a10;color:#f0b95a}}
+dl{display:grid;grid-template-columns:105px 1fr;gap:4px 10px;margin:8px 0;font-size:.9rem}
+dt{color:var(--ink2)}dd{margin:0}
+.script p{margin:0 0 4px}.script .s{padding:1px 3px;border-radius:3px}.script .s.on{background:var(--hl)}
+.price{font:700 1.8rem Georgia,serif}
+.plan.best{border:2px solid var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.kpi{font:700 1.6rem Georgia,serif;color:var(--teal)}
+.note{font-size:.82rem;color:var(--ink2);margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.open{display:flex}
+.modal .card{max-width:420px;width:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:6px;display:none;z-index:30;font-size:.9rem}
+.hero{background:var(--teal);color:var(--on);border-radius:10px;padding:26px;margin-bottom:16px}
+.hero h2{color:inherit;font-size:1.9rem}
+.hero p{margin:6px 0 14px;max-width:55ch}
+.hero .btn{background:var(--on);color:var(--teal);border-color:var(--on)}
+.mapwrap iframe{width:100%;height:260px;border:0;border-radius:6px;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand">CareGuide AI<small>Founder &amp; CEO: G Rajasekhar · 7893725417 · Hyderabad</small></div>
+    <span class="badge" id="memBadge">Free plan</span>
+  </div>
+  <nav id="nav" aria-label="Main"></nav>
+  <main id="view"></main>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modalBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ================= DATA ================= */
+const VERIFIED = "18 Dec 2026";
+const HOSPITALS = [
+ {id:"h1",name:"Vijaya Health Care",type:"hospital",area:"Kummariguda, Secunderabad",address:"8-2-186, near Passport Office, Kummariguda, Secunderabad 500003",hours:"Open 24 hours (listed)",opd:"Varies by department",emergency:"24-hour emergency listed",phone:"040 6626 2927",tel:"+914066262927",specs:["Cardiology","Neurology","Orthopaedics","General medicine"],fee:"",avail:"",q:"Vijaya Health Care, 8-2-186, Kummariguda, Secunderabad 500003",note:"Other directories list 040 6736 2929 and 040 6722 2999; confirm the current line."},
+ {id:"h2",name:"Apollo Hospitals",type:"hospital",area:"Jubilee Hills",address:"Apollo Health City, Jubilee Hills, Hyderabad 500033",hours:"Open 24 hours",opd:"Commonly 8 AM to 10 PM; individual doctor slots vary",emergency:"24-hour accident and emergency, ICU, ambulance",phone:"040 2360 7777",tel:"+914023607777",specs:["Cardiology","Oncology","Neurology","Orthopaedics","Emergency"],fee:"",avail:"",q:"Apollo Hospitals Jubilee Hills Hyderabad",note:"Toll-free 1860 500 1066."},
+ {id:"h3",name:"Medicare Hospital",type:"hospital",area:"L B Nagar",address:"Flat 6, Yashodara Nagar, Sagar Ring Road, L B Nagar, Hyderabad 500074",hours:"Open 24 hours (listed)",opd:"One directory lists 10 AM to 2 PM daily",emergency:"Emergency contact on the same number",phone:"074160 49619",tel:"+917416049619",specs:["General medicine","ICU","Orthopaedics"],fee:"",avail:"",q:"Medicare Hospital L B Nagar Hyderabad 500074",note:"Several hospitals share the name Medicare; this is the L B Nagar one."},
+ {id:"h4",name:"NIMS (Nizam's Institute of Medical Sciences)",type:"hospital",area:"Punjagutta",address:"Punjagutta Road, Punjagutta, Hyderabad 500082",hours:"Emergency 24 hours",opd:"General OPD Monday to Saturday, mostly mornings",emergency:"24-hour emergency",phone:"040 2348 9000",tel:"+914023489000",specs:["Cardiology","Nephrology","Neurosurgery","Transplant"],fee:"",avail:"",q:"Nizam's Institute of Medical Sciences Punjagutta Hyderabad",note:"Government tertiary hospital. Website: nims.edu.in."},
+ {id:"h5",name:"AIIMS Bibinagar",type:"hospital",area:"Bibinagar (about 40 km from city)",address:"AIIMS Bibinagar, Yadadri Bhuvanagiri district, Telangana 508126",hours:"Emergency round the clock",opd:"Mon-Sat. Registration 8 AM-12 noon weekdays, 8-10:30 AM Saturday (from 1 Aug 2026). Sunday closed",emergency:"Emergency and trauma centre",phone:"08685 295050",tel:"+918685295050",specs:["General medicine","Surgery","Paediatrics","Gynaecology"],fee:"",avail:"",q:"AIIMS Bibinagar Telangana",note:"Second line 08685 293300. Appointments via ORS portal."}
+];
+/* Pharmacies: SAMPLE entries - replace with verified shops that give permission */
+const SHOPS = [1,2,3,4,5].map(i=>({id:"m"+i,name:"Partner Pharmacy "+i+" (sample)",type:"shop",area:"Hyderabad",address:"Add verified address",hours:"Add verified hours",opd:"",emergency:"",phone:"Add phone",tel:"",specs:["Medicines","Health essentials"],fee:"",avail:"",q:"pharmacy near me Hyderabad",note:"Sample slot. Replace after you visit and get the owner's permission."}));
+const OFFERS = [
+ {id:"o1",title:"Reduced consultation fee",by:"Hospital partner (to negotiate)",detail:"Members pay a lower OPD fee at participating hospitals.",active:false},
+ {id:"o2",title:"Health check-up package discount",by:"Hospital partner (to negotiate)",detail:"Discount on selected check-up packages.",active:false},
+ {id:"o3",title:"Non-prescription essentials discount",by:"Pharmacy partner (to negotiate)",detail:"Offer on eligible non-prescription products. Eligibility, exclusions and validity must be stated.",active:false}
+];
+const PLANS = [
+ {id:"basic",name:"Basic",price:100,days:null,desc:"One-time information pack: verified contact details with last-verified dates for all listed hospitals and pharmacies, offline contact card, and 20 AI narrations.",renew:"No renewal. One-time payment."},
+ {id:"monthly",name:"Monthly",price:200,days:30,desc:"Everything in Basic plus unlimited Telugu, Hindi and English narration, appointment requests, partner offers and priority support for one month.",renew:"Renews monthly unless cancelled."},
+ {id:"yearly",name:"Yearly",price:1999,days:365,desc:"Everything in Monthly for twelve months. Saves ₹401 compared with 12 monthly payments.",renew:"Renews yearly unless cancelled."}
+];
+/* ================= STATE ================= */
+const KEY="careguide_ai_v1";
+let S = load();
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x)return x}catch(e){}
+ return {profile:{name:"",phone:"",lang:"en"},plan:null,expiry:null,narrations:0,payments:[],appts:[],overrides:{},offers:OFFERS,tab:"welcome"}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function all(){return [...HOSPITALS,...SHOPS].map(x=>({...x,...(S.overrides[x.id]||{})}))}
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
+function memberActive(){if(!S.plan)return false;if(S.plan==='basic')return true;return S.expiry&&new Date(S.expiry)>new Date()}
+function inr(n){return "₹"+Number(n).toLocaleString('en-IN')}
+function mapsQ(q){return encodeURIComponent(q)}
+
+/* ================= NAV ================= */
+const TABS=[["welcome","Welcome"],["home","Home"],["hospitals","Hospitals"],["shops","Medical shops"],["ai","AI assistant"],["appts","Appointments"],["offers","Offers"],["member","Membership"],["account","Account"],["provider","Provider dashboard"],["business","Business & revenue"]];
+function nav(){$('nav').innerHTML=TABS.map(([id,l])=>`<button data-t="${id}" ${S.tab===id?'aria-current="page"':''}>${l}</button>`).join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+ $('memBadge').textContent=memberActive()?(S.plan[0].toUpperCase()+S.plan.slice(1)+" member"):"Free plan"}
+function go(t,arg){stopSpeech();S.tab=t;S.arg=arg;save();nav();VIEWS[t]();window.scrollTo(0,0)}
+
+/* ================= SPEECH ================= */
+const L={
+ en:{lang:"en-IN",f:(h,p)=>[`Welcome to CareGuide AI. You have selected ${h.name}.`,`Location: ${h.address}.`,`Hours: ${h.hours}.`,`Outpatient timings: ${h.opd||"please call to confirm"}.`,h.emergency?`Emergency: ${h.emergency}.`:"",`Phone: ${p}.`,h.fee?`Consultation fee: ${h.fee}.`:`Consultation fee: not verified. Please ask the hospital.`,`Information last verified on ${VERIFIED}. Please contact the hospital to confirm doctor availability. In an emergency, dial one one two.`].filter(Boolean)},
+ te:{lang:"te-IN",f:(h,p)=>[`కేర్‌గైడ్ ఏఐకి స్వాగతం. మీరు ${h.name} ఎంచుకున్నారు.`,`చిరునామా: ${h.address}.`,`సమయాలు: ${h.hours}.`,`ఓపీడీ సమయాలు: ${h.opd||"దయచేసి కాల్ చేసి నిర్ధారించుకోండి"}.`,`ఫోన్: ${p}.`,h.fee?`కన్సల్టేషన్ ఫీజు: ${h.fee}.`:`కన్సల్టేషన్ ఫీజు ధృవీకరించలేదు. దయచేసి ఆసుపత్రిని అడగండి.`,`సమాచారం ${VERIFIED} న ధృవీకరించబడింది. డాక్టర్ అందుబాటును నిర్ధారించుకోవడానికి ఆసుపత్రిని సంప్రదించండి. అత్యవసర పరిస్థితిలో ఒకటి ఒకటి రెండు కు కాల్ చేయండి.`]},
+ hi:{lang:"hi-IN",f:(h,p)=>[`केयरगाइड एआई में आपका स्वागत है। आपने ${h.name} चुना है।`,`पता: ${h.address}।`,`समय: ${h.hours}।`,`ओपीडी समय: ${h.opd||"कृपया कॉल करके पुष्टि करें"}।`,`फ़ोन: ${p}।`,h.fee?`परामर्श शुल्क: ${h.fee}।`:`परामर्श शुल्क सत्यापित नहीं है। कृपया अस्पताल से पूछें।`,`जानकारी ${VERIFIED} को सत्यापित की गई थी। डॉक्टर की उपलब्धता के लिए अस्पताल से संपर्क करें। आपातकाल में एक एक दो डायल करें।`]}
+};
+
+L.en.t=h=>[`Timings for ${h.name}.`,`Business hours: ${h.hours}.`,`Outpatient and doctor timings: ${h.opd||"not verified, please call"}.`,h.emergency?`Emergency: ${h.emergency}.`:"",`Phone: ${h.phone}.`,`Timings can change, so please call to confirm before you travel. Last verified on ${VERIFIED}.`].filter(Boolean);
+L.te.t=h=>[`${h.name} సమయాలు.`,`వ్యాపార సమయాలు: ${h.hours}.`,`ఓపీడీ మరియు డాక్టర్ సమయాలు: ${h.opd||"ధృవీకరించలేదు, దయచేసి కాల్ చేయండి"}.`,`ఫోన్: ${h.phone}.`,`సమయాలు మారవచ్చు, కాబట్టి వెళ్లే ముందు కాల్ చేసి నిర్ధారించుకోండి. చివరిగా ${VERIFIED} న ధృవీకరించబడింది.`];
+L.hi.t=h=>[`${h.name} के समय।`,`कार्य समय: ${h.hours}।`,`ओपीडी और डॉक्टर का समय: ${h.opd||"सत्यापित नहीं, कृपया कॉल करें"}।`,`फ़ोन: ${h.phone}।`,`समय बदल सकते हैं, इसलिए जाने से पहले कॉल करके पुष्टि करें। आखिरी बार ${VERIFIED} को सत्यापित।`];
+L.en.tour=[`Welcome to CareGuide AI, an app that gives you healthcare information in Hyderabad.`,`On the Home screen you can search hospitals, clinics and medical shops, or open your map to see what is nearby.`,`The Hospitals and Medical shops screens show timings, specialities, contact numbers and a map. Every listing shows when it was last verified.`,`The AI assistant reads hospital details aloud in English, Telugu or Hindi. Press Start to listen and Stop to end. You can change the speed, read the transcript and repeat.`,`In Appointments you can send a request. It stays marked not confirmed until the hospital confirms it.`,`Offers shows discounts only after a hospital or pharmacy has approved them.`,`Membership has three plans: Basic for one hundred rupees one time, Monthly for two hundred rupees, and Yearly for one thousand nine hundred ninety nine rupees.`,`Hospitals and pharmacies can keep their own timings and fees up to date in the Provider dashboard.`,`CareGuide AI shares general information only. It is not medical advice. In an emergency, dial one one two. Thank you.`];
+L.te.tour=[`హైదరాబాద్‌లో ఆరోగ్య సమాచారం అందించే కేర్‌గైడ్ ఏఐకి స్వాగతం.`,`హోమ్ స్క్రీన్‌లో ఆసుపత్రులు, క్లినిక్‌లు, మెడికల్ షాపులను వెతకవచ్చు, లేదా మ్యాప్‌లో దగ్గరలో ఉన్నవి చూడవచ్చు.`,`ఆసుపత్రులు మరియు మెడికల్ షాపుల స్క్రీన్‌లలో సమయాలు, ప్రత్యేకతలు, ఫోన్ నంబర్లు మరియు మ్యాప్ ఉంటాయి. ప్రతి లిస్టింగ్‌లో చివరిగా ధృవీకరించిన తేదీ కనిపిస్తుంది.`,`ఏఐ అసిస్టెంట్ ఆసుపత్రి వివరాలను ఇంగ్లీష్, తెలుగు లేదా హిందీలో చదివి వినిపిస్తుంది. వినడానికి స్టార్ట్, ఆపడానికి స్టాప్ నొక్కండి.`,`అపాయింట్‌మెంట్స్‌లో అభ్యర్థన పంపవచ్చు. ఆసుపత్రి నిర్ధారించే వరకు అది నిర్ధారించబడలేదని చూపుతుంది.`,`ఆసుపత్రి లేదా ఫార్మసీ ఆమోదించిన తర్వాతే ఆఫర్లు కనిపిస్తాయి.`,`మెంబర్‌షిప్‌లో మూడు ప్లాన్లు ఉన్నాయి: బేసిక్ ఒక్కసారి వంద రూపాయలు, నెలవారీ రెండు వందల రూపాయలు, వార్షికం ఒక వెయ్యి తొమ్మిది వందల తొంభై తొమ్మిది రూపాయలు.`,`ఆసుపత్రులు మరియు ఫార్మసీలు తమ సమయాలు, ఫీజులను ప్రొవైడర్ డాష్‌బోర్డ్‌లో అప్‌డేట్ చేయవచ్చు.`,`కేర్‌గైడ్ ఏఐ సాధారణ సమాచారం మాత్రమే ఇస్తుంది, వైద్య సలహా కాదు. అత్యవసర పరిస్థితిలో ఒకటి ఒకటి రెండు కు కాల్ చేయండి. ధన్యవాదాలు.`];
+L.hi.tour=[`हैदराबाद में स्वास्थ्य जानकारी देने वाले केयरगाइड एआई में आपका स्वागत है।`,`होम स्क्रीन पर आप अस्पताल, क्लिनिक और मेडिकल दुकानें खोज सकते हैं, या मैप पर आसपास देख सकते हैं।`,`अस्पताल और मेडिकल दुकान स्क्रीन पर समय, विशेषताएं, फ़ोन नंबर और मैप मिलता है। हर लिस्टिंग में अंतिम सत्यापन की तारीख दिखती है।`,`एआई असिस्टेंट अस्पताल की जानकारी अंग्रेज़ी, तेलुगु या हिंदी में पढ़कर सुनाता है। सुनने के लिए स्टार्ट और रोकने के लिए स्टॉप दबाएं।`,`अपॉइंटमेंट में आप अनुरोध भेज सकते हैं। अस्पताल की पुष्टि तक वह पुष्टि नहीं हुआ दिखता है।`,`ऑफ़र तभी दिखते हैं जब अस्पताल या फार्मेसी ने उन्हें मंज़ूर किया हो।`,`सदस्यता में तीन प्लान हैं: बेसिक एक बार सौ रुपये, मासिक दो सौ रुपये, और वार्षिक एक हज़ार नौ सौ निन्यानवे रुपये।`,`अस्पताल और फार्मेसी अपने समय और शुल्क प्रोवाइडर डैशबोर्ड में अपडेट कर सकते हैं।`,`केयरगाइड एआई केवल सामान्य जानकारी देता है, यह चिकित्सा सलाह नहीं है। आपातकाल में एक एक दो डायल करें। धन्यवाद।`];
+function lines(lang,mode,h){return mode==='tour'?L[lang].tour:mode==='timings'?L[lang].t(h):L[lang].f(h,h.phone)}
+const SP={on:false,idx:0,list:[],rate:1,lang:"en",id:null};
+function voiceFor(lang){const v=speechSynthesis.getVoices();return v.find(x=>x.lang.replace('_','-').toLowerCase()===L[lang].lang.toLowerCase())||v.find(x=>x.lang.toLowerCase().startsWith(lang))||null}
+function startSpeech(id,lang,rate,mark,mode){
+ if(!('speechSynthesis' in window)){toast("Speech is not supported in this browser. Use Chrome or Edge.");return}
+ if(!memberActive()&&S.narrations>=3){openUpgrade("You have used your 3 free narrations. Upgrade for unlimited narration.");return}
+ const h=all().find(x=>x.id===id);
+ SP.list=lines(lang,mode,h);SP.idx=0;SP.on=true;SP.rate=rate;SP.lang=lang;SP.mark=mark;
+ speechSynthesis.cancel();S.narrations++;save();ui(true);setTimeout(next,80)}
+function next(){if(!SP.on)return;if(SP.idx>=SP.list.length){stopSpeech(true);return}
+ const u=new SpeechSynthesisUtterance(SP.list[SP.idx]);u.rate=SP.rate;const v=voiceFor(SP.lang);if(v){u.voice=v;u.lang=v.lang}else u.lang=L[SP.lang].lang;
+ u.onstart=()=>SP.mark&&SP.mark(SP.idx);u.onend=()=>{SP.idx++;next()};
+ u.onerror=e=>{if(e.error==='canceled'||e.error==='interrupted')return;stopSpeech();toast("Speech error: "+e.error+". A "+L[SP.lang].lang+" voice may not be installed.")};
+ speechSynthesis.speak(u)}
+function stopSpeech(done){SP.on=false;try{speechSynthesis.cancel()}catch(e){}ui(false);if(SP.mark)SP.mark(-1);const s=$('stat');if(s)s.textContent=done===true?"Narration finished.":"Narration stopped."}
+function ui(on){const a=$('start'),b=$('stop'),s=$('stat');if(a)a.disabled=on;if(b)b.disabled=!on;if(s&&on)s.textContent="Narrating…"}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+
+/* ================= VIEWS ================= */
+const VIEWS={
+welcome(){ $('view').innerHTML=`
+ <div class="hero"><h2>Hospital and pharmacy information you can hear.</h2><p>CareGuide AI helps people in Hyderabad find hospitals, clinics and medical shops, check timings, hear the details in English, Telugu or Hindi, and request appointments.</p>
+ <button class="btn" onclick="go('home')">Get started</button></div>
+ <div class="grid">
+  <div class="card"><h3>Verified information</h3><p class="muted">Every listing shows when it was last verified. Unverified fees and doctor availability are never guessed.</p></div>
+  <div class="card"><h3>Voice in 3 languages</h3><p class="muted">Start and stop narration, change speed, read the transcript, repeat anytime.</p></div>
+  <div class="card"><h3>Partner offers</h3><p class="muted">Discounts arranged with hospitals and pharmacies, shown only when a partner has approved them.</p></div>
+ </div>
+ <p class="note">Founder &amp; CEO: G Rajasekhar · Business contact 7893725417 · Initial market: Hyderabad, Telangana. This is a working prototype: payments are simulated and pharmacy slots are samples.</p>`},
+
+home(){ const q=S.q||"",c=S.cat||"all"; $('view').innerHTML=`
+ <h2>Find care near you</h2><p class="lead">Search hospitals, clinics and pharmacies, or open your phone's map to see what is nearby.</p>
+ <input id="q" placeholder="Search by name, area or speciality" value="${esc(q)}" aria-label="Search">
+ <div class="chips">${[["all","All"],["hospital","Hospitals"],["shop","Medical shops"]].map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${c===k}">${l}</button>`).join('')}</div>
+ <div class="row" style="margin:0 0 14px"><a class="btn o sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hospitals+near+me">Hospitals near me</a><a class="btn o sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/clinics+near+me">Clinics near me</a><a class="btn o sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/pharmacy+near+me">Pharmacies near me</a></div>
+ <div class="grid" id="res"></div>`;
+ const draw=()=>{const t=($('q').value||"").toLowerCase();S.q=$('q').value;
+  const r=all().filter(x=>(c==='all'||x.type===c)&&(x.name+x.area+x.specs.join(' ')).toLowerCase().includes(t));
+  $('res').innerHTML=r.length?r.map(card).join(''):`<p class="muted">No match. Try a different name or area.</p>`;wire()};
+ $('q').oninput=draw;document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.cat=b.dataset.c;VIEWS.home()});draw()},
+
+hospitals(){ listView("hospital","Hospitals","Timings, specialities, fees and contact details. Fees and doctor availability appear only when a hospital has verified them.")},
+shops(){ listView("shop","Medical shops","Location, timings and contact. The five pharmacy slots below are samples until you add real, permitted partners in the Provider dashboard.")},
+
+ai(){ const hs=all();const sel=S.arg||hs[0].id;const lang=S.profile.lang||"en";
+ $('view').innerHTML=`<h2>AI assistant</h2><p class="lead">Choose a hospital or shop, pick a language, then press Start. Choose what to hear: full hospital details, timings only, or a tour of the app's features. The assistant only reads the verified details on file.</p>
+ <div class="card">
+  <label for="mode">What should the assistant explain?</label><select id="mode"><option value="info">Hospital details (location, timings, phone)</option><option value="timings">Hospital timings only</option><option value="tour">App features tour</option></select>
+  <label for="sel">Place</label><select id="sel">${hs.map(h=>`<option value="${h.id}" ${h.id===sel?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+  <label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="te">Telugu (తెలుగు)</option><option value="hi">Hindi (हिन्दी)</option></select>
+  <label for="rate">Speaking speed: <span id="rv">1.0x</span></label><input id="rate" type="range" min="0.6" max="1.4" step="0.1" value="1">
+  <div class="row"><button class="btn" id="start">Start narration</button><button class="btn stop" id="stop" disabled>Stop narration</button><button class="btn o" id="rep">Repeat</button></div>
+  <p class="muted" id="stat">Ready. ${memberActive()?"Unlimited narration.":"Free plan: "+Math.max(0,3-S.narrations)+" narrations left."}</p>
+  <h3 style="margin:12px 0 4px;font-size:1rem">Transcript</h3><div class="script" id="tr"></div>
+  <p class="muted">Telugu and Hindi need a Telugu or Hindi voice installed on your device. If you hear nothing, install the language voice in your phone or computer settings.</p>
+ </div>`;
+ $('lang').value=lang;
+ const tr=()=>{const h=all().find(x=>x.id===$('sel').value);const l=lines($('lang').value,$('mode').value,h);$('tr').innerHTML=l.map((s,i)=>`<p><span class="s" id="s${i}">${esc(s)}</span></p>`).join('')};
+ const mark=i=>{document.querySelectorAll('.script .s').forEach(e=>e.classList.remove('on'));const e=$('s'+i);if(e)e.classList.add('on')};
+ tr();$('mode').onchange=()=>{stopSpeech();tr();$('sel').disabled=$('mode').value==='tour'};$('sel').onchange=()=>{stopSpeech();tr()};$('lang').onchange=()=>{S.profile.lang=$('lang').value;save();stopSpeech();tr()};
+ $('rate').oninput=()=>$('rv').textContent=$('rate').value+"x";
+ const run=()=>{startSpeech($('sel').value,$('lang').value,parseFloat($('rate').value),mark,$('mode').value)};
+ $('start').onclick=run;$('rep').onclick=()=>{stopSpeech();run()};$('stop').onclick=()=>stopSpeech()},
+
+appts(){ const hs=all().filter(x=>x.type==='hospital'); $('view').innerHTML=`<h2>Appointments</h2><p class="lead">Send a request. The hospital must confirm it; CareGuide AI never shows a request as confirmed until the hospital does.</p>
+ <div class="card"><label for="ah">Hospital</label><select id="ah">${hs.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('')}</select>
+ <label for="ad">Preferred date</label><input type="date" id="ad"><label for="at">Preferred time</label><input type="time" id="at">
+ <label for="ar">Reason (general, no medical details needed)</label><input id="ar" placeholder="e.g. general check-up">
+ <div class="row"><button class="btn" id="asend">Request appointment</button></div></div>
+ <h3 style="margin:18px 0 8px">Your requests</h3><div class="grid" id="al"></div>`;
+ const draw=()=>{$('al').innerHTML=S.appts.length?S.appts.map((a,i)=>`<div class="card"><h3>${esc(a.h)}</h3><div class="muted">${esc(a.d)} at ${esc(a.t)}</div><div class="muted">${esc(a.r)||''}</div><div class="row"><span class="tag warn">Requested, not confirmed</span><a class="btn o sm" href="tel:${a.tel}">Call to confirm</a><button class="btn stop sm" data-x="${i}">Cancel</button></div></div>`).join(''):`<p class="muted">No requests yet.</p>`;
+  document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{S.appts.splice(+b.dataset.x,1);save();draw()})};
+ $('asend').onclick=()=>{if(!memberActive()){openUpgrade("Appointment requests are part of the Monthly and Yearly plans.");return}
+  const h=hs.find(x=>x.id===$('ah').value);if(!$('ad').value||!$('at').value){toast("Choose a date and time.");return}
+  S.appts.unshift({h:h.name,d:$('ad').value,t:$('at').value,r:$('ar').value,tel:h.tel});save();draw();toast("Request saved. Call the hospital to confirm.")};draw()},
+
+offers(){ $('view').innerHTML=`<h2>Verified offers</h2><p class="lead">Offers appear as Active only after a partner approves them in writing. Everything below is a proposal until then.</p><div class="grid">`+
+ S.offers.map(o=>`<div class="card"><h3>${esc(o.title)}</h3><span class="tag ${o.active?'':'warn'}">${o.active?'Active':'Proposed, not active'}</span><p class="muted">${esc(o.by)}</p><p>${esc(o.detail)}</p>${o.active?(memberActive()?'<span class="tag">Available to you</span>':'<button class="btn sm" onclick="openUpgrade(\'Offers are for members.\')">Upgrade to use</button>'):''}</div>`).join('')+`</div><p class="note">Every offer must state eligibility, exclusions and validity. Do not promise savings you have not arranged.</p>`},
+
+member(){ $('view').innerHTML=`<h2>Membership</h2><p class="lead">Basic hospital contact details stay free. Members get the extra services that cost money to keep accurate.</p>
+ <div class="grid">${PLANS.map(p=>`<div class="card plan ${p.id==='yearly'?'best':''}"><h3>${p.name}</h3>${p.id==='yearly'?'<span class="tag">Best value</span>':''}<div class="price">${inr(p.price)}</div><p class="muted">${p.days?(p.days===30?'per month':'per year'):'one time'}</p><p>${p.desc}</p><p class="muted">${p.renew} Cancel any time from Account. Refunds follow the policy in Terms.</p><div class="row"><button class="btn" data-p="${p.id}">Choose ${p.name}</button></div></div>`).join('')}</div>
+ <p class="note">${S.plan?`Your plan: ${S.plan}${S.expiry?` · expires ${new Date(S.expiry).toLocaleDateString('en-IN')}`:''}`:'You are on the free plan: search, contact details and 3 AI narrations.'}</p>`;
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>checkout(b.dataset.p))},
+
+account(){ const p=S.profile; $('view').innerHTML=`<h2>Account</h2><div class="grid"><div class="card"><h3>Profile</h3><label for="pn">Name</label><input id="pn" value="${esc(p.name)}"><label for="pp">Mobile number</label><input id="pp" value="${esc(p.phone)}" inputmode="tel"><div class="row"><button class="btn" id="ps">Save profile</button></div><p class="muted">Do not enter medical information. This prototype stores data only in your browser.</p></div>
+ <div class="card"><h3>Membership</h3><p>${S.plan?`<b>${S.plan}</b>${S.expiry?`<br>Expires ${new Date(S.expiry).toLocaleDateString('en-IN')}`:''}`:'Free plan'}</p><div class="row"><button class="btn o sm" onclick="go('member')">Change plan</button>${S.plan?'<button class="btn stop sm" id="can">Cancel membership</button>':''}</div></div></div>
+ <h3 style="margin:18px 0 8px">Payment history</h3><div class="card">${S.payments.length?`<table><tr><th>Date</th><th>Plan</th><th>Amount</th><th>Ref</th></tr>${S.payments.map(x=>`<tr><td>${x.d}</td><td>${x.p}</td><td>${inr(x.a)}</td><td>${x.r}</td></tr>`).join('')}</table>`:'<p class="muted">No payments yet.</p>'}</div>
+ <h3 style="margin:18px 0 8px">Support and policies</h3><div class="card"><p>Customer support: 7893725417<br><a href="#" id="terms">Terms and refund policy</a> · <a href="#" id="priv">Privacy policy</a></p></div>`;
+ $('ps').onclick=()=>{S.profile.name=$('pn').value;S.profile.phone=$('pp').value;save();toast("Profile saved")};
+ if($('can'))$('can').onclick=()=>{S.plan=null;S.expiry=null;save();nav();toast("Membership cancelled. Auto-renewal stopped.");VIEWS.account()};
+ $('terms').onclick=e=>{e.preventDefault();doc("Terms and refund policy","<p>Template for review by your adviser. Information is general and not medical advice. Memberships renew as stated on the plan. Cancel any time to stop future renewals. Refund rules: state your refund window here.</p>")};
+ $('priv').onclick=e=>{e.preventDefault();doc("Privacy policy","<p>Template for review by your adviser. Collect only name and mobile number. Do not collect medical details. State how data is stored, who can see it and how users can delete it.</p>")}},
+
+provider(){ const pin=sessionStorage.getItem('pin_ok'); if(!pin){ $('view').innerHTML=`<h2>Provider dashboard</h2><p class="lead">For hospitals and pharmacies to keep their listing current. Prototype passcode: <b>care2026</b> (replace with real login in production).</p><div class="card" style="max-width:340px"><label for="pw">Passcode</label><input id="pw" type="password"><div class="row"><button class="btn" id="pb">Sign in</button></div></div>`;$('pb').onclick=()=>{if($('pw').value==='care2026'){try{sessionStorage.setItem('pin_ok','1')}catch(e){}VIEWS.provider()}else toast("Wrong passcode")};return}
+ const items=all();$('view').innerHTML=`<h2>Provider dashboard</h2><p class="lead">Edit hours, fees, doctor availability, phone and approved offers. Saving stamps the verification date.</p>
+ <div class="card"><label for="pe">Listing</label><select id="pe">${items.map(h=>`<option value="${h.id}">${esc(h.name)}</option>`).join('')}</select><div id="pf"></div></div>
+ <h3 style="margin:18px 0 8px">Offers</h3><div class="grid">${S.offers.map((o,i)=>`<div class="card"><b>${esc(o.title)}</b><p class="muted">${esc(o.by)}</p><label><input type="checkbox" data-o="${i}" ${o.active?'checked':''} style="width:auto"> Partner approved in writing (make Active)</label></div>`).join('')}</div>`;
+ const form=()=>{const h=all().find(x=>x.id===$('pe').value);$('pf').innerHTML=`<label>Name</label><input id="f0" value="${esc(h.name)}"><label>Address</label><input id="f1" value="${esc(h.address)}"><label>Business hours</label><input id="f2" value="${esc(h.hours)}"><label>OPD / doctor timings</label><input id="f3" value="${esc(h.opd)}"><label>Phone</label><input id="f4" value="${esc(h.phone)}"><label>Consultation fee (leave blank if not verified)</label><input id="f5" value="${esc(h.fee)}"><label>Doctor availability (leave blank if not verified)</label><input id="f6" value="${esc(h.avail)}"><div class="row"><button class="btn" id="fs">Save and mark verified today</button></div>`;
+  $('fs').onclick=()=>{S.overrides[h.id]={name:$('f0').value,address:$('f1').value,hours:$('f2').value,opd:$('f3').value,phone:$('f4').value,tel:"+91"+$('f4').value.replace(/\D/g,'').replace(/^91/,''),fee:$('f5').value,avail:$('f6').value,verified:new Date().toLocaleDateString('en-IN')};save();toast("Saved and verified")}};
+ $('pe').onchange=form;form();
+ document.querySelectorAll('[data-o]').forEach(c=>c.onchange=()=>{S.offers[+c.dataset.o].active=c.checked;save()})},
+
+business(){ $('view').innerHTML=`<h2>Business &amp; revenue</h2><p class="lead">Estimate monthly income from the revenue streams below. These are planning numbers you can change, not predictions.</p>
+ <div class="grid">
+  <div class="card"><h3>Your assumptions</h3>
+   <label>App users per month</label><input type="number" id="b1" value="2000">
+   <label>Users who buy Monthly (%)</label><input type="number" id="b2" value="3" step="0.5">
+   <label>Users who buy Yearly (%)</label><input type="number" id="b3" value="0.5" step="0.1">
+   <label>Hospitals paying subscription</label><input type="number" id="b4" value="10">
+   <label>Hospital plan (₹ / month)</label><input type="number" id="b5" value="2999">
+   <label>Pharmacies paying subscription</label><input type="number" id="b6" value="25">
+   <label>Pharmacy plan (₹ / month)</label><input type="number" id="b7" value="999">
+   <label>Featured listings sold per month</label><input type="number" id="b8" value="5">
+   <label>Featured listing price (₹)</label><input type="number" id="b9" value="1500">
+   <label>Monthly running costs (₹)</label><input type="number" id="b10" value="40000">
+  </div>
+  <div class="card"><h3>Estimated month</h3><div id="bo"></div></div></div>
+ <h3 style="margin:18px 0 8px">Ways CareGuide AI earns</h3>
+ <div class="card"><table><tr><th>Stream</th><th>Who pays</th><th>Why they pay</th></tr>
+ <tr><td>User memberships</td><td>Patients and families</td><td>Verified details, Telugu/Hindi voice, appointment requests, offers</td></tr>
+ <tr><td>Hospital subscription</td><td>Hospitals and clinics</td><td>Keep listing current, dashboard, reach new patients</td></tr>
+ <tr><td>Pharmacy subscription</td><td>Medical shops</td><td>Visibility, verified offers, QR poster</td></tr>
+ <tr><td>Featured listing</td><td>Providers</td><td>Shown first in searches and nearby results, clearly marked as featured</td></tr>
+ <tr><td>Offers programme</td><td>Providers</td><td>Pay only when a member uses an approved offer (negotiate per provider)</td></tr>
+ <tr><td>Health camps and check-up packages</td><td>Hospitals</td><td>Booking fee per confirmed visit, agreed in writing</td></tr></table></div>
+ <p class="note">Income depends on real customer demand and partner agreements. Start with the five-hospital, five-pharmacy pilot, measure how many people pay, and set prices from what you learn. Featured listings must be labelled so patients are not misled.</p>`;
+ const calc=()=>{const v=i=>parseFloat($('b'+i).value)||0;const users=v(1),m=users*v(2)/100,y=users*v(3)/100;
+  const um=m*200,uy=y*1999/12,hs=v(4)*v(5),ph=v(6)*v(7),ft=v(8)*v(9),rev=um+uy+hs+ph+ft,cost=v(10);
+  $('bo').innerHTML=`<table><tr><td>Monthly members (${Math.round(m)})</td><td>${inr(Math.round(um))}</td></tr><tr><td>Yearly members, monthly share (${Math.round(y)})</td><td>${inr(Math.round(uy))}</td></tr><tr><td>Hospital subscriptions</td><td>${inr(hs)}</td></tr><tr><td>Pharmacy subscriptions</td><td>${inr(ph)}</td></tr><tr><td>Featured listings</td><td>${inr(ft)}</td></tr><tr><th>Total revenue</th><th>${inr(Math.round(rev))}</th></tr><tr><td>Running costs</td><td>- ${inr(cost)}</td></tr><tr><th>Estimated profit</th><th style="color:${rev-cost>=0?'var(--teal)':'var(--red)'}">${inr(Math.round(rev-cost))}</th></tr></table><p class="muted">Payment fees and taxes are not included.</p>`};
+ document.querySelectorAll('#view input').forEach(i=>i.oninput=calc);calc()}
+};
+
+/* ================= HELPERS ================= */
+function card(x){ const own=S.overrides[x.id]||{};return `<div class="card"><h3>${esc(x.name)}</h3><div class="muted">${esc(x.area)}</div><div class="row" style="margin:6px 0"><span class="tag">${x.type==='hospital'?'Hospital':'Medical shop'}</span>${x.name.includes('(sample)')?'<span class="tag warn">Sample</span>':''}</div>
+ <dl><dt>Hours</dt><dd>${esc(x.hours)}</dd>${x.opd?`<dt>OPD</dt><dd>${esc(x.opd)}</dd>`:''}<dt>Phone</dt><dd>${esc(x.phone)}</dd><dt>Fee</dt><dd>${x.fee?esc(x.fee):'<span class="muted">Not verified. Ask the provider.</span>'}</dd><dt>Doctors</dt><dd>${x.avail?esc(x.avail):'<span class="muted">Availability not verified.</span>'}</dd><dt>Verified</dt><dd>${own.verified||VERIFIED}</dd></dl>
+ <div class="row"><button class="btn sm" data-ai="${x.id}">Listen</button><a class="btn o sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${mapsQ(x.q)}">Map</a>${x.tel?`<a class="btn o sm" href="tel:${x.tel}">Call</a>`:''}<button class="btn o sm" data-d="${x.id}">Details</button></div></div>`}
+function wire(){document.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>go('ai',b.dataset.ai));document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>details(b.dataset.d))}
+function listView(type,title,lead){const items=all().filter(x=>x.type===type);$('view').innerHTML=`<h2>${title}</h2><p class="lead">${lead}</p><div class="grid">${items.map(card).join('')}</div>`;wire()}
+function details(id){const x=all().find(h=>h.id===id);$('modalBody').innerHTML=`<h3>${esc(x.name)}</h3><p class="muted">${esc(x.address)}</p><dl><dt>Specialities</dt><dd>${x.specs.map(esc).join(', ')}</dd><dt>Emergency</dt><dd>${esc(x.emergency||'Not listed')}</dd><dt>Notes</dt><dd>${esc(x.note)}</dd></dl><div class="mapwrap"><iframe title="Map of ${esc(x.name)}" loading="lazy" src="https://maps.google.com/maps?q=${mapsQ(x.q)}&z=15&output=embed"></iframe></div><div class="row"><button class="btn" onclick="closeM()">Close</button></div>`;$('modal').classList.add('open')}
+function doc(t,h){$('modalBody').innerHTML=`<h3>${t}</h3>${h}<div class="row"><button class="btn" onclick="closeM()">Close</button></div>`;$('modal').classList.add('open')}
+function closeM(){$('modal').classList.remove('open')}
+$('modal').onclick=e=>{if(e.target.id==='modal')closeM()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+function openUpgrade(msg){$('modalBody').innerHTML=`<h3>Upgrade to continue</h3><p>${esc(msg)}</p><div class="row"><button class="btn" onclick="closeM();go('member')">See plans</button><button class="btn o" onclick="closeM()">Not now</button></div>`;$('modal').classList.add('open')}
+function checkout(id){const p=PLANS.find(x=>x.id===id);
+ $('modalBody').innerHTML=`<h3>Confirm ${p.name} plan</h3><p class="price">${inr(p.price)}</p><p class="muted">${p.renew}</p><p class="muted"><b>Demo checkout.</b> No money is taken. In production your server creates a PhonePe order, the customer pays, your server verifies the payment status and webhook, and only then is the membership activated. Check Google Play billing rules for digital subscriptions before using PhonePe inside a Play Store app.</p><div class="row"><button class="btn" id="pay">Simulate payment</button><button class="btn o" onclick="closeM()">Cancel</button></div>`;
+ $('modal').classList.add('open');
+ $('pay').onclick=()=>{const now=new Date();S.plan=p.id;S.expiry=p.days?new Date(now.getTime()+p.days*864e5).toISOString():null;S.payments.unshift({d:now.toLocaleDateString('en-IN'),p:p.name,a:p.price,r:"DEMO-"+Math.random().toString(36).slice(2,8).toUpperCase()});save();closeM();nav();toast(p.name+" plan activated (demo)");go('account')}}
+
+nav();VIEWS[S.tab]?VIEWS[S.tab]():VIEWS.welcome();
+</script>
+</body>
+</html>
